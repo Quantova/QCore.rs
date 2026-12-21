@@ -14,11 +14,15 @@ use qtv_codec::{to_bytes, Encoder};
 use qtv_tx::{try_sign_hedged, Body, Call, Wrapper};
 use qtv_wipe::Zeroizing;
 
-pub use qtv_tx::{
-    chain_id_from_name, LOCAL_CHAIN_ID, LOCAL_CHAIN_NAME, MAINNET_CHAIN_ID, MAINNET_CHAIN_NAME,
-};
+pub use qtv_tx::{chain_id_from_name, LOCAL_CHAIN_ID, LOCAL_CHAIN_NAME};
 
 pub const TESTNET_CHAIN_NAME: &str = "Q-testNet-1.1";
+
+pub const MAINNET_CHAIN_NAME: &str = "Q-Mainnet-1";
+
+pub const MAINNET_CHAIN_ID: u64 = 5883346241245976574;
+
+pub const MAINNET_RPC_URL: &str = "https://rpc.quantova.org";
 
 pub const SEED_LEN: usize = 32;
 
@@ -58,11 +62,14 @@ pub const MAINNET_GENESIS_HASH: Option<[u8; 32]> = Some([
     0x72, 0x2e, 0xe5, 0xd1, 0x45, 0xc3, 0x7d, 0x3f, 0x82, 0xcc, 0x7a, 0x0d, 0xd3, 0x59, 0x16, 0x49,
 ]);
 
-pub const MAINNET_ROSTER_COMMITMENT: Option<[u8; 32]> = None;
+pub const MAINNET_ROSTER_COMMITMENT: Option<[u8; 32]> = Some([
+    0x2a, 0x08, 0xc6, 0x58, 0xc5, 0x5c, 0x8b, 0xaa, 0xe0, 0x7a, 0xeb, 0xd9, 0x9a, 0x71, 0x3a, 0x0c,
+    0x46, 0x88, 0xc6, 0x9c, 0x7a, 0x4e, 0x9f, 0x5d, 0x94, 0x28, 0x71, 0xa1, 0xc6, 0x8b, 0x22, 0x78,
+]);
 
 pub const TESTNET_EPOCH_LENGTH: Option<u64> = Some(65_536);
 
-pub const MAINNET_EPOCH_LENGTH: Option<u64> = None;
+pub const MAINNET_EPOCH_LENGTH: Option<u64> = Some(65_536);
 
 pub const ADDRESS_PAYLOAD_LEN: usize = 32;
 
@@ -117,8 +124,8 @@ impl Network {
     pub fn mainnet() -> Network {
         Network {
             name: "mainnet".to_string(),
-            chain_id: Some("Q-main-net-1".to_string()),
-            rpc_url: None,
+            chain_id: Some(MAINNET_CHAIN_NAME.to_string()),
+            rpc_url: Some(MAINNET_RPC_URL.to_string()),
             explorer_url: Some("https://qvmscan.io".to_string()),
             denomination: DENOMINATION.to_string(),
             decimals: DECIMALS,
@@ -878,7 +885,9 @@ pub fn vm_call_fee(transfer_fee: u128, _meter_limit: u64) -> u128 {
 
 #[cfg(feature = "client")]
 fn is_mainnet_chain(name: &str) -> bool {
-    name.starts_with("Q-main-net-") || chain_id_from_name(name) == MAINNET_CHAIN_ID
+    name == MAINNET_CHAIN_NAME
+        || name.starts_with("Q-main-net-")
+        || chain_id_from_name(name) == MAINNET_CHAIN_ID
 }
 
 #[cfg(feature = "client")]
@@ -3304,7 +3313,7 @@ mod client {
         fn an_unnamed_client_refuses_a_public_chain_and_pins_the_first_private_one() {
             let client = Client::new("http://127.0.0.1:1");
             assert!(client.signing_chain_id(&info("Q-test-net-01", 1)).is_err());
-            assert!(client.signing_chain_id(&info("Q-main-net-1", 1)).is_err());
+            assert!(client.signing_chain_id(&info("Q-Mainnet-1", 1)).is_err());
             assert!(client.signing_chain_id(&info("Q-dev-net-7", 1)).is_ok());
             assert!(client.signing_chain_id(&info("Q-dev-net-8", 1)).is_err());
         }

@@ -21,17 +21,17 @@ path = "src/bin/qcore.rs"
 required-features = ["client"]
 
 [dependencies]
-qtv-account = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "1adc3328a4035b50ba05264d4607c692e8925909" }
-qtv-tx = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "1adc3328a4035b50ba05264d4607c692e8925909" }
-qtv-codec = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "1adc3328a4035b50ba05264d4607c692e8925909" }
-qtv-idfmt = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "1adc3328a4035b50ba05264d4607c692e8925909" }
-qtv-crypto = { git = "https://github.com/Quantova/Q-Crypto.git", rev = "38f41dede65ed1918e89402c61b711defe16ae26" }
-qtv-wipe = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "1adc3328a4035b50ba05264d4607c692e8925909" }
-qtv-vm = { git = "https://github.com/Quantova/QVM.git", rev = "4a7854f25ea56d6df69addc314675c9e75f3b3bc" }
-qtv-block = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "1adc3328a4035b50ba05264d4607c692e8925909" }
-qtv-state = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "1adc3328a4035b50ba05264d4607c692e8925909" }
-qtv-attest = { git = "https://github.com/Quantova/QRC-CONSENSUS.git", rev = "c3a51eaa31b638402f186e3b87fa160ba5488846" }
-qtv-sampler = { git = "https://github.com/Quantova/QRC-CONSENSUS.git", rev = "c3a51eaa31b638402f186e3b87fa160ba5488846" }
+qtv-account = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "dc33ddf6567bc7eb43f33ce5874f755483de552e" }
+qtv-tx = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "dc33ddf6567bc7eb43f33ce5874f755483de552e" }
+qtv-codec = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "dc33ddf6567bc7eb43f33ce5874f755483de552e" }
+qtv-idfmt = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "dc33ddf6567bc7eb43f33ce5874f755483de552e" }
+qtv-crypto = { git = "https://github.com/Quantova/Q-Crypto.git", rev = "fa3dbad6e27dadba952df9291b98e30c51f99ca9" }
+qtv-wipe = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "dc33ddf6567bc7eb43f33ce5874f755483de552e" }
+qtv-vm = { git = "https://github.com/Quantova/QVM.git", rev = "1dcb2117540b066ea6f4cf1421dc285f52a854e6" }
+qtv-block = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "dc33ddf6567bc7eb43f33ce5874f755483de552e" }
+qtv-state = { git = "https://github.com/Quantova/Quantova-Chain.git", rev = "dc33ddf6567bc7eb43f33ce5874f755483de552e" }
+qtv-attest = { git = "https://github.com/Quantova/QRC-CONSENSUS.git", rev = "a8c769a77063524e612b02a312f935ac5d36db64" }
+qtv-sampler = { git = "https://github.com/Quantova/QRC-CONSENSUS.git", rev = "a8c769a77063524e612b02a312f935ac5d36db64" }
 
 [profile.release]
 overflow-checks = true
