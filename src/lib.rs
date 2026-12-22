@@ -38,7 +38,7 @@ pub const TESTNET_GENESIS_SECS: u64 = 1_793_761_285;
 
 pub const TESTNET_BLOCKS_PER_SEC: u64 = 10;
 
-pub const TESTNET_RPC_URL: &str = "https://q-testnet-1-1.quantova.org";
+pub const TESTNET_RPC_URL: &str = "https://practice-rpc.quantova.org";
 
 pub const RETIRED_RPC_HOSTS: &[&str] = &[
     "rpc-testnet.quantova.org",
@@ -48,14 +48,11 @@ pub const RETIRED_RPC_HOSTS: &[&str] = &[
 ];
 
 pub const TESTNET_GENESIS_HASH: Option<[u8; 32]> = Some([
-    0xeb, 0x6a, 0x54, 0xc9, 0xd4, 0xda, 0xf6, 0xa8, 0x60, 0x9c, 0x0f, 0xd9, 0xc2, 0x5e, 0x33, 0x9a,
-    0x59, 0xcb, 0x26, 0x96, 0x46, 0xfb, 0xf5, 0x36, 0x79, 0xef, 0xa5, 0x8a, 0x0d, 0x15, 0xc7, 0xc8,
+    0x7f, 0xd6, 0x92, 0x98, 0x5b, 0x7e, 0x87, 0xed, 0x18, 0x8e, 0x70, 0xe1, 0xf1, 0x0e, 0xe8, 0x57,
+    0x30, 0xaf, 0xaf, 0xa4, 0x58, 0x69, 0x30, 0x29, 0x6d, 0x7e, 0x5e, 0x0d, 0x7a, 0xe6, 0x34, 0x7d,
 ]);
 
-pub const TESTNET_ROSTER_COMMITMENT: Option<[u8; 32]> = Some([
-    0x08, 0x71, 0x15, 0xea, 0x12, 0x24, 0x24, 0x76, 0xf7, 0xe7, 0xb6, 0x53, 0x7e, 0xbe, 0xcf, 0x5d,
-    0x1b, 0x30, 0x42, 0x27, 0xae, 0x0d, 0x29, 0x8c, 0x83, 0x1e, 0x29, 0xcd, 0xe2, 0x5d, 0x30, 0x34,
-]);
+pub const TESTNET_ROSTER_COMMITMENT: Option<[u8; 32]> = None;
 
 pub const MAINNET_GENESIS_HASH: Option<[u8; 32]> = Some([
     0x21, 0x81, 0x68, 0x63, 0xcc, 0xfa, 0x36, 0x8c, 0x71, 0x7f, 0xd9, 0x95, 0x1c, 0x5e, 0xf4, 0x92,
@@ -107,7 +104,7 @@ impl Network {
     pub fn testnet() -> Network {
         Network {
             name: "testnet".to_string(),
-            chain_id: Some(TESTNET_CHAIN_NAME.to_string()),
+            chain_id: Some(LOCAL_CHAIN_NAME.to_string()),
             rpc_url: Some(TESTNET_RPC_URL.to_string()),
             explorer_url: Some("https://qvmscan.io".to_string()),
             denomination: DENOMINATION.to_string(),
@@ -116,8 +113,8 @@ impl Network {
             genesis_hash: TESTNET_GENESIS_HASH,
             roster_commitment: TESTNET_ROSTER_COMMITMENT,
             epoch_length: TESTNET_EPOCH_LENGTH,
-            genesis_secs: Some(TESTNET_GENESIS_SECS),
-            blocks_per_sec: Some(TESTNET_BLOCKS_PER_SEC),
+            genesis_secs: None,
+            blocks_per_sec: None,
         }
     }
 
@@ -3947,9 +3944,9 @@ mod tests {
     #[test]
     fn the_testnet_chain_id_follows_the_testnet_network() {
         let configured = Network::testnet().chain_id.unwrap();
-        assert_eq!(configured, "Q-testNet-1.1");
-        assert_eq!(testnet_chain_id(), chain_id_from_name(&configured));
-        assert_eq!(testnet_chain_id(), qtv_tx::TESTNET_CHAIN_ID);
+        assert_eq!(configured, "Q-dev-net-1");
+        assert_eq!(chain_id_from_name(&configured), qtv_tx::LOCAL_CHAIN_ID);
+        assert_eq!(testnet_chain_id(), chain_id_from_name(TESTNET_CHAIN_NAME));
     }
 
     #[test]
