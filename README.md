@@ -85,12 +85,12 @@ create a wallet, read the chain, and send a transfer from the shell. It signs ex
 does and never hand rolls a signature.
 
 ```
-qcore new                                             create a wallet, seed, phrase, and address
-qcore address <seed-hex> [index]                      the address for a seed and index
+qcore new                                             create a wallet, q2 key, phrase, and address
+qcore address <key> [index]                           the address for a key and index
 qcore info <gateway-url>                              the chain id, height, and fee
-qcore register <gateway-url> <seed-hex>               register a funded account's key so it can send
+qcore register <gateway-url> <key>                    register a funded account's key so it can send
 qcore balance <gateway-url> <address>                 an account balance and nonce
-qcore send <gateway-url> <seed-hex> <to> <amount> <max-fee>   sign and submit a transfer
+qcore send <gateway-url> <key> <to> <amount> <max-fee>   sign and submit a transfer
 qcore status <gateway-url> <tx-id>                    where a transaction is
 ```
 

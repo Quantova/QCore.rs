@@ -1613,6 +1613,126 @@ pub fn mnemonic_bytes_from_seed(seed: &[u8; SEED_LEN]) -> Zeroizing<Vec<u8>> {
     Zeroizing::new(phrase.as_bytes().to_vec())
 }
 
+const Q2_CHARSET: &[u8] = b"qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+const Q2_CONST: u32 = 0x2bc8_30a3;
+const Q2_MASK: u32 = 0xfff;
+
+pub fn is_q2(raw: &str) -> bool {
+    let raw = raw.trim();
+    raw.len() >= 3
+        && (raw.starts_with("Q2") || raw.starts_with("q2"))
+        && !raw.chars().any(char::is_whitespace)
+}
+
+fn q2_polymod(values: &[u8]) -> u32 {
+    const GEN: [u32; 5] = [
+        0x3b6a_57b2,
+        0x2650_8e6d,
+        0x1ea1_19fa,
+        0x3d42_33dd,
+        0x2a14_62b3,
+    ];
+    let mut chk: u32 = 1;
+    for v in values {
+        let top = chk >> 25;
+        chk = ((chk & 0x1ff_ffff) << 5) ^ u32::from(*v);
+        for (i, g) in GEN.iter().enumerate() {
+            if (top >> i) & 1 == 1 {
+                chk ^= g;
+            }
+        }
+    }
+    chk
+}
+
+fn q2_hrp_expand() -> Vec<u8> {
+    let hrp = b"q2";
+    let mut r: Vec<u8> = hrp.iter().map(|c| c >> 5).collect();
+    r.push(0);
+    r.extend(hrp.iter().map(|c| c & 31));
+    r
+}
+
+fn q2_to_five(data: &[u8]) -> Vec<u8> {
+    let mut acc: u32 = 0;
+    let mut bits: u32 = 0;
+    let mut out = Vec::new();
+    for b in data {
+        acc = ((acc << 8) | u32::from(*b)) & Q2_MASK;
+        bits += 8;
+        while bits >= 5 {
+            bits -= 5;
+            out.push(((acc >> bits) & 31) as u8);
+        }
+    }
+    if bits > 0 {
+        out.push(((acc << (5 - bits)) & 31) as u8);
+    }
+    out
+}
+
+fn q2_to_eight(data: &[u8]) -> Result<Vec<u8>, String> {
+    let mut acc: u32 = 0;
+    let mut bits: u32 = 0;
+    let mut out = Vec::new();
+    for v in data {
+        acc = ((acc << 5) | u32::from(*v)) & Q2_MASK;
+        bits += 5;
+        while bits >= 8 {
+            bits -= 8;
+            out.push(((acc >> bits) & 0xff) as u8);
+        }
+    }
+    if bits >= 5 || ((acc << (8 - bits)) & 0xff) != 0 {
+        return Err("the q2 key is not valid".to_string());
+    }
+    Ok(out)
+}
+
+pub fn phrase_to_q2(phrase: &str) -> String {
+    let payload: Vec<u8> = phrase.trim().bytes().collect();
+    let data = q2_to_five(&payload);
+    let mut values = q2_hrp_expand();
+    values.extend_from_slice(&data);
+    values.extend_from_slice(&[0, 0, 0, 0, 0, 0]);
+    let m = q2_polymod(&values) ^ Q2_CONST;
+    let checksum: Vec<u8> = (0..6).map(|i| ((m >> (5 * (5 - i))) & 31) as u8).collect();
+    let mut s = String::from("q21");
+    for d in data.iter().chain(checksum.iter()) {
+        s.push(Q2_CHARSET[*d as usize] as char);
+    }
+    s.to_uppercase()
+}
+
+pub fn q2_to_phrase(q2: &str) -> Result<Zeroizing<String>, String> {
+    let lower = Zeroizing::new(q2.trim().to_lowercase());
+    let pos = lower.rfind('1').ok_or("the q2 key is not valid")?;
+    if &lower[..pos] != "q2" {
+        return Err("the q2 key is not valid".to_string());
+    }
+    let mut data = Vec::new();
+    for c in lower[pos + 1..].bytes() {
+        let idx = Q2_CHARSET
+            .iter()
+            .position(|&x| x == c)
+            .ok_or("the q2 key is not valid")?;
+        data.push(idx as u8);
+    }
+    if data.len() < 6 {
+        return Err("the q2 key is not valid".to_string());
+    }
+    let mut values = q2_hrp_expand();
+    values.extend_from_slice(&data);
+    if q2_polymod(&values) != Q2_CONST {
+        return Err("the q2 key is not valid".to_string());
+    }
+    let bytes = Zeroizing::new(q2_to_eight(&data[..data.len() - 6])?);
+    let text = Zeroizing::new(
+        String::from_utf8(bytes.to_vec()).map_err(|_| "the q2 key is not valid".to_string())?,
+    );
+    Ok(Zeroizing::new(text.trim().to_string()))
+}
+
 pub fn parse_node_info(response: &str) -> Result<NodeInfo, String> {
     let v = json::parse(response)?;
     let fee = v.get("fee").ok_or("no fee in node info")?;

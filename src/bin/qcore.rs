@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 use qcore::{
-    account_address, account_public_key, generate_seed, mnemonic_from_seed, valid_address, Client,
-    Network, Submit, TxStatus,
+    account_address, account_public_key, generate_seed, is_q2, mnemonic_from_seed, phrase_to_q2,
+    q2_to_phrase, seed_from_mnemonic, valid_address, Client, Network, Submit, TxStatus,
 };
 use qtv_wipe::Zeroizing;
 
@@ -41,13 +41,12 @@ fn run(args: &[String]) -> Result<(), String> {
 
 fn cmd_new() -> Result<(), String> {
     let seed = generate_seed()?;
-    let seed_hex = Zeroizing::new(to_hex(&seed[..]));
     let phrase = mnemonic_from_seed(&seed);
-    println!("seed    {}", seed_hex.as_str());
+    println!("q2      {}", phrase_to_q2(phrase.as_str()));
     println!("phrase  {}", *phrase);
     println!("address {}", account_address(&seed, 0));
     println!();
-    println!("Keep the seed and the phrase secret. The phrase is the only backup of this key.");
+    println!("The q2 key imports into a wallet and the phrase is the backup. Keep both secret.");
     Ok(())
 }
 
@@ -210,7 +209,7 @@ fn print_usage() {
     println!("qcore, the Quantova terminal client");
     println!();
     println!("usage");
-    println!("  qcore new                                             create a wallet, seed, phrase, and address");
+    println!("  qcore new                                             create a wallet, q2 key, phrase, and address");
     println!(
         "  qcore address <seed-hex> [index]                      the address for a seed and index"
     );
@@ -225,10 +224,12 @@ fn print_usage() {
     println!("  qcore send [--testnet|--mainnet] <gateway-url> <seed-hex> <to> <amount> <max-fee>   sign and submit a transfer");
     println!("  qcore status <gateway-url> <tx-id>                    where a transaction is");
     println!();
-    println!("A <seed> can be the hex directly, @file to read it from a file, - to read it from");
-    println!("stdin, or env:VAR to read it from an environment variable. Prefer the last three so");
-    println!("the seed never appears in the process list or your shell history. A seed typed");
-    println!("directly is refused unless --insecure-argv is given.");
+    println!(
+        "A <seed> can be a q2 key, a twenty five word phrase, or the seed hex directly, @file"
+    );
+    println!("to read it from a file, - to read it from stdin, or env:VAR to read it from an");
+    println!("environment variable. Prefer the last three so the key never appears in the process");
+    println!("list or your shell history. A key typed directly is refused unless --insecure-argv is given.");
     println!();
     println!(
         "Pass --testnet or --mainnet on a signing command to bind the client to that network;"
@@ -437,7 +438,20 @@ fn read_seed(source: &str, insecure_argv: bool) -> Result<Zeroizing<[u8; 32]>, S
         }
         copy_into(&mut buffer[..], source.as_bytes())?
     };
-    parse_seed_bytes(&buffer[..filled])
+    parse_key_bytes(&buffer[..filled])
+}
+
+fn parse_key_bytes(raw: &[u8]) -> Result<Zeroizing<[u8; 32]>, String> {
+    let text = std::str::from_utf8(raw.trim_ascii())
+        .map_err(|_| "the key is not valid text".to_string())?;
+    if is_q2(text) {
+        let phrase = q2_to_phrase(text)?;
+        return seed_from_mnemonic(phrase.as_str());
+    }
+    if text.split_whitespace().count() >= 2 {
+        return seed_from_mnemonic(text);
+    }
+    parse_seed_bytes(raw)
 }
 
 fn copy_into(buffer: &mut [u8], bytes: &[u8]) -> Result<usize, String> {
